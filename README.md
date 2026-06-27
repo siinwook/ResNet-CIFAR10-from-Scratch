@@ -26,6 +26,10 @@ This project reproduces and analyzes the key idea of ResNet, *"Deep Residual Lea
 | ResNet44 vs PlainNet44 | Accuracy and training difficulty |
 | ResNet20/56 vs PlainNet20/56 | *The degradation problem* |
 
+## Error Rate Curve
+
+![error_rate_curve](./results/resnet44_vs_plainnet44_error_rate.png)
+
 ## How to Run
 
 ```bash
