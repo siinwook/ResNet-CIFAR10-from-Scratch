@@ -1,72 +1,37 @@
-# Experimental Results
+# Experimental results
 
-This document summarizes the main experimental results and my observations.
+## 1. How many parameters do the shortcuts add?
 
-Training conditions of experiment 2,3 are indicated below
-
----
-
-## 1. Memory Complexity
-
-| ResNet44 | PlainNet44 |
+| ResNet-44 | PlainNet-44 |
 | :---: | :---: |
-| ![resnet44_summary](./resnet44_summary.png) | ![plainnet44_summary](./plainnet44_summary.png) |
-calculated by torchsummary
-### Observation
+| ![ResNet-44 summary](resnet44_summary.png) | ![PlainNet-44 summary](plainnet44_summary.png) |
+| 661,338 parameters | 658,586 parameters |
 
-- ResNet44 and PlainNet44 have almost similar parameter counts.
-- ResNet44 has 0.661M trainable parameters
-- PlainNet44 has 0.658M trainable parameters
+I used identity shortcuts when the shapes matched. At the two stage transitions I used a 1 × 1 convolution and batch normalization on the shortcut. Together these added 2,752 trainable parameters, about 0.42% of the plain network's parameter count.
 
-### Interpretation
+## 2. ResNet-44 vs. PlainNet-44
 
-- ResNet44 requires marginally more parameters due to shortcut operations(Option B according to this paper), but the difference is negligible.
+![Training and test error at 44 layers](resnet44_vs_plainnet44_error_rate.png)
 
----
+The training error dropped faster for ResNet-44. By the last epoch, its test error was about 9 percentage points lower than PlainNet-44's.
 
-## 2. ResNet44 vs PlainNet44 Error Rate
+## 3. What happens when I go from 20 to 56 layers?
 
-![resnet44 vs plainnet44 error_rate](./resnet44_vs_plainnet44_error_rate.png)
+![Training and test error at 20 and 56 layers](layer20_layer56_error_rate.png)
 
-### Observation
+The deeper plain network made more mistakes even on its training data. That was the clearest sign of degradation in my experiment. For ResNet, both depths ended up close, with a small advantage for the deeper model.
 
-- ResNet44 gains higher accuracy(by 9.0%) than PlainNet44
-- ResNet44 starts convergence earlier than PlainNet44
+At 20 layers the gap in test error between the two architectures was about 2 percentage points. At 56 layers it was about 16 points. These are approximate readings from the curves.
 
-### Interpretation
+## Notes on the runs
 
-- Deep neural network with residual architecture is easier to optimize
-- Skip connections used in every residual blocks, which represented as identity mapping, helps responses flow easier.  
+I compared the models on CIFAR-10 with a batch size of 128 over 50 epochs. The plots above are saved from my original experiments. The notebook contains individual runs and comparison cells that use histories from separate runs.
 
----
+| Setting | Notebook training cell | Training script |
+| --- | --- | --- |
+| Optimizer | Adam | Adam through epoch 35, then SGD |
+| Learning rate | 0.001 | 0.001 through epoch 20, then 0.0001 |
+| Weight decay | 0.0001 | 0.001 |
+| Preprocessing after augmentation | Scale to [0, 1] | Scale to [0, 1] and normalize by channel |
 
-## 3. Degradation Problem: 20-layer vs 56-layer Networks
-
-![layer20_vs_layer56_error_rate](./layer20_layer56_error_rate.png)
-
-### Observation
-
-- Plain network gains seriously lower accuracy when layer gets deeper(20 -> 56 depth).
-- Residual network even gains slightly more accuracy when layer gets deeper(20 -> 56 depth).
-- Considering shallower depth(20-depth), ResNet20 converges faster than PlainNet20 and gains more accuracy(by 2.0%).
-- Considering deeper depth(56-depth), ResNet56 converges much faster than PlainNet56 and gains a far more accuracy(by 16.0%).  
-
-### Interpretation
-
-- Plain network suffers from *the degradation problem*(accuracy satured at some specific depth and decrease seriously), this phenomena occurs due to neither overfitting(no train/test accuracy gap) nor vanishing gradients(addressed by BN)
-- Residual network addresses *the degradation problem* and make optimization easier.
-
----
-
-**Training conditions**
-
-|||
-|---|---|
-| Dataset | CIFAR-10 |
-| Optimizer | Adam(1-35 epoch) / SGD(36-50 epoch) |
-| Learning rate | 0.001(1-20 epoch) / 0.0001(21-50 epoch) |
-| Batch size | 128 |
-| Epochs | 50 |
-| Data augmentation | Random crop, Horizontal flip, Color jitter, Gray scale, Normalize |
-| Weight decay | 0.001 |
-| Device | cuda |
+My original comparison notes list the staged schedule. I did not save a separate configuration with every curve, so I cannot verify the settings for each plot from the notebook alone.

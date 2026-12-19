@@ -33,16 +33,16 @@ def train_and_test(
                 optimizer,
                 loss_fn,
                 train_dataloader,
-                train_acc_list,
-                train_loss_list,
-                device
+                device=device,
+                train_acc_list=train_acc_list,
+                train_loss_list=train_loss_list
                 )
       test_loop(model,
                 test_dataloader,
-                test_acc_list,
-                device
+                device=device,
+                test_acc_list=test_acc_list
                 )
-    epoch+=1
+      epoch+=1
 
 def main():
   device = 'cuda' if torch.cuda.is_available() else 'cpu'

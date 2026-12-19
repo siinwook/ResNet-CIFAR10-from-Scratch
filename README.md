@@ -1,44 +1,23 @@
-# ResNet-CIFAR10-from-Scratch
+# ResNet on CIFAR-10 from Scratch
 
-This project reproduces and analyzes the key idea of ResNet, *"Deep Residual Learning for Image Recognition"*
+When I first read [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385), I wanted to see the degradation problem for myself. What happens if I keep adding layers to a CNN without skip connections?
 
-## What I implemented
+I built a ResNet and a plain network in PyTorch and trained both on CIFAR-10 at three depths.
 
-- Residual architecture with skip connection
-- ResNet-20 / ResNet-44 / ResNet-56
-- PlainNet-20 / PlainNet-44 / PlainNet-56
-- CIFAR-10 training pipeline with data augmentation
-- Memory complexity comparison using model summary
-- Error-rate comparison
-- Analysis of *the degradation problem*
+## What I tried
 
-## Key Result
+| Comparison | Question |
+| --- | --- |
+| ResNet-44 and PlainNet-44 | How many parameters do the shortcuts add? |
+| ResNet-44 and PlainNet-44 | Which one is easier to train? |
+| 20 vs. 56 layers | Does going deeper help both networks? |
 
-- Residual architectures address *the degradation problem* and make deeper neural networks easier to optimize.
-- Comparing shallow models, ResNet gains much accuracy and converges faster than PlainNet.
-- Comparing deeper models, PlainNet accuracy saturated while ResNet benefits the deep layer
+## What I noticed
 
-## Experiments
+The part that stood out to me was the **training error**. PlainNet-56 had a higher training error than PlainNet-20. With skip connections, the 56-layer model finished slightly below the 20-layer model in training error.
 
-| Experiment | Description |
-|---|---|
-| Memory complexity | Model summary comparison |
-| ResNet44 vs PlainNet44 | Accuracy and training difficulty |
-| ResNet20/56 vs PlainNet20/56 | *The degradation problem* |
+![Training and test error for the 20- and 56-layer plain and residual networks](results/layer20_layer56_error_rate.png)
 
-## Error Rate Curve
+The dashed lines show training error. The solid lines show test error.
 
-![error_rate_curve](./results/resnet44_vs_plainnet44_error_rate.png)
-
-## How to Run
-
-```bash
-git clone https://github.com/siinwook/ResNet-CIFAR10-from-Scratch.git
-cd ResNet-CIFAR10-from-Scratch
-
-pip install -r requirements.txt
-python -m src.train
-```
-## Tech Stack
-
-PyTorch, torchvision, NumPy, Cuda, Matplotlib, Jupyter Notebook
+[Original experiments](notebooks/ResNet_CIFAR10_from_Scratch.ipynb) · [Results and notes](results/README.md) · [ResNet](src/models/resnet.py) · [PlainNet](src/models/plainnet.py)

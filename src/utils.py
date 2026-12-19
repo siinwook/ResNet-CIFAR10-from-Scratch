@@ -30,7 +30,8 @@ def train_loop(model,optimizer,loss_fn,dataloader,device,train_acc_list=None, tr
     train_loss_list = []  
 
   current=0
-  size = len(dataloader.dataset)
+  total_loss=0.0
+  size=0
   for batch, (x_train,y_train) in enumerate(iter(dataloader)):
     x_train,y_train = x_train.to(device),y_train.to(device)
     logits = model(x_train)
@@ -41,11 +42,13 @@ def train_loop(model,optimizer,loss_fn,dataloader,device,train_acc_list=None, tr
     optimizer.step()
 
     current += (logits.argmax(dim=1) == y_train).sum()
+    total_loss += loss.item() * len(y_train)
+    size += len(y_train)
 
   train_acc = current/size
-  print(f"train accuracy: {train_acc} / train loss: {loss.item()} ")
+  print(f"train accuracy: {train_acc} / train loss: {total_loss / size} ")
   train_acc_list.append(train_acc.item())
-  train_loss_list.append(loss.item())
+  train_loss_list.append(total_loss / size)
 
 # =========================
 # Test loop
